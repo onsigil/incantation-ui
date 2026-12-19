@@ -1,6 +1,6 @@
 # IncantationUI
 
-IncantationUI is the sharp, accessible React component library behind [onsigil.com](https://onsigil.com/design-system). Built around `0px` corners, hairline borders, white paper grounds, and the open-source [Rune Fonts](https://github.com/onsigil/rune-fonts) pairing (`Rune Grotesk` and `Rune Mono`).
+IncantationUI is the sharp, accessible React component library behind [onsigil.com](https://onsigil.com/design-system). Built around `0px` corners, hairline borders, white paper grounds, zero external runtime dependencies, and the open-source [Rune Fonts](https://github.com/onsigil/rune-fonts) pairing (`Rune Grotesk` and `Rune Mono`).
 
 Licensed under the [MIT License](./LICENSE).
 
@@ -19,14 +19,14 @@ Import the Rune font stylesheet and IncantationUI styles once at your applicatio
 ```tsx
 import '@onsigil/rune-fonts/rune-fonts.css';
 import '@onsigil/incantation-ui/styles.css';
-import { Button, IncantationProvider } from '@onsigil/incantation-ui';
+import { AppShell, IncantationProvider, ToastProvider } from '@onsigil/incantation-ui';
 
 export function App() {
   return (
     <IncantationProvider>
-      <Button variant="primary" arrow>
-        Open documentation
-      </Button>
+      <ToastProvider>
+        {/* Your application */}
+      </ToastProvider>
     </IncantationProvider>
   );
 }
@@ -53,20 +53,22 @@ export function Root({ children }: { children: React.ReactNode }) {
 }
 ```
 
-## Components
+## Components (`v0.2.0`)
 
 | Group | Exports |
 | --- | --- |
-| Actions | `Button`, `CopyButton`, `RightTriangle`, `LeftTriangle`, `DropdownTriangle`, `ExternalArrow`, `MetricArrow` |
-| Layout | `SectionShell`, `PageHero`, `EditorialPage`, `EditorialColumn`, `EditorialRailLayout`, `EditorialIndexRow`, `SpecGrid`, `SplitFeatureCard`, `Separator` |
-| Selection | `Switch`, `Checkbox`, `RadioGroup`, `TopicPills`, `TabRail`, `Accordion` |
-| Forms | `Field`, `Input`, `Textarea`, `Select`, `FormNotice` |
-| Overlays | `Dialog`, `Drawer`, `Tooltip`, `DropdownMenu` |
-| Feedback | `Alert`, `Progress`, `Meter`, `Skeleton`, `EmptyState`, `CalloutBanner` |
-| Data & Code | `DataTable` (`minimal`, `framed`), `CodeBlock` (`ink`, `navy`, `paper`), `Stat`, `Kbd` |
+| Actions | `Button`, `ButtonGroup`, `ToggleGroup`, `CopyButton`, `RightTriangle`, `LeftTriangle`, `DropdownTriangle`, `ExternalArrow`, `MetricArrow` |
+| App Layout | `AppShell`, `Sidebar`, `Card`, `CardHeader`, `CardContent`, `CardFooter`, `Tabs`, `Collapsible`, `ScrollArea`, `ResizableSplit`, `Separator` |
+| Editorial & Page Layout | `SectionShell`, `PageHero`, `EditorialPage`, `EditorialColumn`, `EditorialRailLayout`, `EditorialIndexRow`, `SpecGrid`, `SplitFeatureCard` |
+| Charts & Metrics | `ChartCard`, `Sparkline`, `MetricCard`, `AreaChart`, `LineChart`, `BarChart`, `DonutChart`, `ContributionGraph`, `Stat` |
+| Data Views & Workflows | `DataTable` (`minimal`, `framed`), `DataToolbar`, `DataGrid`, `Timeline`, `Stepper`, `TreeView`, `CodeBlock` (`ink`, `navy`, `paper`), `Kbd` |
+| Forms & Pickers | `Field`, `Input`, `InputGroup`, `Textarea`, `Select`, `Combobox`, `MultiSelect`, `Calendar`, `DatePicker`, `FormNotice` |
+| Selection & Advanced Controls | `Switch`, `Checkbox`, `RadioGroup`, `TopicPills`, `TabRail`, `Accordion`, `Slider`, `InputOtp`, `TagInput`, `FileDropzone` |
+| Overlays & Notifications | `CommandPalette`, `Dialog`, `AlertDialog`, `Drawer`, `Popover`, `HoverCard`, `ContextMenu`, `DropdownMenu`, `Tooltip`, `ToastProvider`, `useToast` |
+| Feedback, Identity & Status | `Alert`, `Progress`, `Meter`, `Spinner`, `Skeleton`, `EmptyState`, `CalloutBanner`, `Avatar`, `AvatarGroup`, `StatusDot` |
 | Navigation | `Breadcrumbs`, `Pagination` |
 | Brand & Texture | `SigilMark`, `SigilLogo`, `DitherSigilLogo`, `DitherDivider`, `DitherFrame`, `ColorSwatchCard`, `Kicker`, `Badge`, `ArticleCard` |
-| Tokens | `INCANTATION_META`, `COLORS`, `PILLAR_THEMES`, `BRAND_COLOR_SCALES`, `NEUTRAL_SWATCHES`, `TYPOGRAPHY`, `SPACING`, `MOTION` |
+| Tokens | `INCANTATION_META`, `CHART_SERIES_COLORS`, `COLORS`, `PILLAR_THEMES`, `BRAND_COLOR_SCALES`, `NEUTRAL_SWATCHES`, `TYPOGRAPHY`, `SPACING`, `MOTION` |
 
 ## Development
 

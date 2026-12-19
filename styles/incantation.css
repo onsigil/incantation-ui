@@ -52,154 +52,174 @@
   text-transform: uppercase;
 }
 
-/* 3D isometric extruded buttons */
-.sigil-btn {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-  background: transparent;
-  border: none;
-  padding: 0;
-  text-decoration: none;
-}
+@layer components {
+  /* 3D isometric extruded buttons */
+  .sigil-btn {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 0;
+    text-decoration: none;
+  }
 
-.sigil-btn-face {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: space-between;
-  transform: translate3d(0, 0, 0);
-  transition:
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
+  .sigil-btn-face {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: space-between;
+    transform: translate3d(0, 0, 0);
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
 
-.sigil-btn-face::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 100%;
-  width: 5px;
-  height: 100%;
-  transform-origin: right top;
-  transform: skewY(-45deg) scaleX(0);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
+  .sigil-btn-face::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 100%;
+    width: 5px;
+    height: 100%;
+    transform-origin: right top;
+    transform: skewY(-45deg) scaleX(0);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
 
-.sigil-btn-face::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: 5px;
-  transform-origin: left top;
-  transform: skewX(-45deg) scaleY(0);
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
+  .sigil-btn-face::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    transform-origin: left top;
+    transform: skewX(-45deg) scaleY(0);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
 
-.sigil-btn:hover .sigil-btn-face,
-.sigil-btn:focus-visible .sigil-btn-face {
-  transform: translate3d(5px, -5px, 0);
-}
+  .sigil-btn:hover .sigil-btn-face,
+  .sigil-btn:focus-visible .sigil-btn-face {
+    transform: translate3d(5px, -5px, 0);
+  }
 
-.sigil-btn:hover .sigil-btn-face::before,
-.sigil-btn:focus-visible .sigil-btn-face::before {
-  transform: skewY(-45deg) scaleX(1);
-}
+  .sigil-btn:hover .sigil-btn-face::before,
+  .sigil-btn:focus-visible .sigil-btn-face::before {
+    transform: skewY(-45deg) scaleX(1);
+  }
 
-.sigil-btn:hover .sigil-btn-face::after,
-.sigil-btn:focus-visible .sigil-btn-face::after {
-  transform: skewX(-45deg) scaleY(1);
-}
+  .sigil-btn:hover .sigil-btn-face::after,
+  .sigil-btn:focus-visible .sigil-btn-face::after {
+    transform: skewX(-45deg) scaleY(1);
+  }
 
-.sigil-btn:active .sigil-btn-face {
-  transform: translate3d(1.5px, -1.5px, 0);
-}
+  .sigil-btn:active .sigil-btn-face {
+    transform: translate3d(1.5px, -1.5px, 0);
+  }
 
-.sigil-btn:active .sigil-btn-face::before {
-  transform: skewY(-45deg) scaleX(0.3);
-}
+  .sigil-btn:active .sigil-btn-face::before {
+    transform: skewY(-45deg) scaleX(0.3);
+  }
 
-.sigil-btn:active .sigil-btn-face::after {
-  transform: skewX(-45deg) scaleY(0.3);
-}
+  .sigil-btn:active .sigil-btn-face::after {
+    transform: skewX(-45deg) scaleY(0.3);
+  }
 
-.sigil-btn-arrow {
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+  .sigil-btn-arrow {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.sigil-btn:hover .sigil-btn-arrow,
-.sigil-btn:focus-visible .sigil-btn-arrow {
-  transform: translateX(2px);
-}
+  .sigil-btn:hover .sigil-btn-arrow,
+  .sigil-btn:focus-visible .sigil-btn-arrow {
+    transform: translateX(2px);
+  }
 
-.sigil-btn-primary .sigil-btn-face {
-  background-color: #0a0a0a;
-  color: #ffffff;
-}
+  @media (hover: none) {
+    .sigil-btn:hover .sigil-btn-face {
+      transform: translate3d(0, 0, 0);
+    }
 
-.sigil-btn-primary:hover .sigil-btn-face,
-.sigil-btn-primary:focus-visible .sigil-btn-face {
-  background-color: #1c1d1c;
-}
+    .sigil-btn:hover .sigil-btn-face::before {
+      transform: skewY(-45deg) scaleX(0);
+    }
 
-.sigil-btn-primary .sigil-btn-face::before {
-  background-color: #585f59;
-}
+    .sigil-btn:hover .sigil-btn-face::after {
+      transform: skewX(-45deg) scaleY(0);
+    }
 
-.sigil-btn-primary .sigil-btn-face::after {
-  background-color: #343835;
-}
+    .sigil-btn:hover .sigil-btn-arrow {
+      transform: none;
+    }
+  }
 
-.sigil-btn-secondary .sigil-btn-face {
-  background-color: #ffffff;
-  color: #0a0a0a;
-  border: 1px solid #dcdedb;
-}
+  .sigil-btn-primary .sigil-btn-face {
+    background-color: #0a0a0a;
+    color: #ffffff;
+  }
 
-.sigil-btn-secondary:hover .sigil-btn-face,
-.sigil-btn-secondary:focus-visible .sigil-btn-face {
-  background-color: #fcfcfa;
-  border-color: #b9bdb8;
-}
+  .sigil-btn-primary:hover .sigil-btn-face,
+  .sigil-btn-primary:focus-visible .sigil-btn-face {
+    background-color: #1c1d1c;
+  }
 
-.sigil-btn-secondary .sigil-btn-face::before {
-  top: -1px;
-  right: calc(100% + 1px);
-  height: calc(100% + 2px);
-  background-color: #c7ccc7;
-}
+  .sigil-btn-primary .sigil-btn-face::before {
+    background-color: #585f59;
+  }
 
-.sigil-btn-secondary .sigil-btn-face::after {
-  top: calc(100% + 1px);
-  left: -1px;
-  width: calc(100% + 2px);
-  background-color: #8f958f;
-}
+  .sigil-btn-primary .sigil-btn-face::after {
+    background-color: #343835;
+  }
 
-.sigil-btn-inverted .sigil-btn-face {
-  background-color: #ffffff;
-  color: #0a0a0a;
-}
+  .sigil-btn-secondary .sigil-btn-face {
+    background-color: #ffffff;
+    color: #0a0a0a;
+    border: 1px solid #dcdedb;
+  }
 
-.sigil-btn-inverted:hover .sigil-btn-face,
-.sigil-btn-inverted:focus-visible .sigil-btn-face {
-  background-color: #f3f5f2;
-}
+  .sigil-btn-secondary:hover .sigil-btn-face,
+  .sigil-btn-secondary:focus-visible .sigil-btn-face {
+    background-color: #fcfcfa;
+    border-color: #b9bdb8;
+  }
 
-.sigil-btn-inverted .sigil-btn-face::before {
-  background-color: #a9afa9;
-}
+  .sigil-btn-secondary .sigil-btn-face::before {
+    top: -1px;
+    right: calc(100% + 1px);
+    height: calc(100% + 2px);
+    background-color: #c7ccc7;
+  }
 
-.sigil-btn-inverted .sigil-btn-face::after {
-  background-color: #6b706b;
+  .sigil-btn-secondary .sigil-btn-face::after {
+    top: calc(100% + 1px);
+    left: -1px;
+    width: calc(100% + 2px);
+    background-color: #8f958f;
+  }
+
+  .sigil-btn-inverted .sigil-btn-face {
+    background-color: #ffffff;
+    color: #0a0a0a;
+  }
+
+  .sigil-btn-inverted:hover .sigil-btn-face,
+  .sigil-btn-inverted:focus-visible .sigil-btn-face {
+    background-color: #f3f5f2;
+  }
+
+  .sigil-btn-inverted .sigil-btn-face::before {
+    background-color: #a9afa9;
+  }
+
+  .sigil-btn-inverted .sigil-btn-face::after {
+    background-color: #6b706b;
+  }
 }
 
 /* Dotted architectural gutter frame */

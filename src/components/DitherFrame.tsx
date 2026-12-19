@@ -1,8 +1,12 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
-interface DitherFrameProps {
+export interface DitherFrameProps {
   seed?: number;
+  fill?: 'border' | 'full';
+  padding?: 'default' | 'compact' | 'none';
+  tone?: 'default' | 'subtle';
   className?: string;
+  innerClassName?: string;
   children: ReactNode;
 }
 
@@ -17,7 +21,32 @@ const BAYER_8X8 = [
   [63, 31, 55, 23, 61, 29, 53, 21],
 ] as const;
 
-export function DitherFrame({ seed = 1, className = '', children }: DitherFrameProps) {
+const SIN_LUT_SIZE = 1024;
+const SIN_LUT_MASK = SIN_LUT_SIZE - 1;
+const RAD_TO_LUT = SIN_LUT_SIZE / (Math.PI * 2);
+const SIN_LUT = new Float32Array(SIN_LUT_SIZE);
+for (let i = 0; i < SIN_LUT_SIZE; i++) {
+  SIN_LUT[i] = Math.sin((i / SIN_LUT_SIZE) * Math.PI * 2);
+}
+function fastSin(rad: number): number {
+  return SIN_LUT[Math.floor(rad * RAD_TO_LUT) & SIN_LUT_MASK];
+}
+
+const PADDING_CLASSES = {
+  default: 'p-4 sm:p-[18px]',
+  compact: 'p-3 sm:p-4',
+  none: '',
+} as const;
+
+export function DitherFrame({
+  seed = 1,
+  fill = 'border',
+  padding = 'default',
+  tone = 'default',
+  className = '',
+  innerClassName = '',
+  children,
+}: DitherFrameProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -34,12 +63,59 @@ export function DitherFrame({ seed = 1, className = '', children }: DitherFrameP
     let rafId: number | null = null;
     let lastDraw = 0;
     let lastElapsed = 0;
+    let cachedImageData: ImageData | null = null;
     const startTime = performance.now();
+    const frameInterval = fill === 'full' ? 95 : 85;
 
     const draw = (t: number) => {
       const cssW = Math.round(container.clientWidth);
       const cssH = Math.round(container.clientHeight);
       if (cssW <= 0 || cssH <= 0) return;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      if (fill === 'full') {
+        const width = cssW;
+        const height = cssH;
+
+        if (!cachedImageData || canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          cachedImageData = ctx.createImageData(width, height);
+        }
+
+        const data = cachedImageData.data;
+        data.fill(0);
+
+        const alpha = tone === 'subtle' ? 88 : 108;
+        const baseDensity = tone === 'subtle' ? 0.25 : 0.28;
+
+        for (let py = 0, gy = 0; py < height; py += 2, gy++) {
+          const sy = py / 220;
+          const bayerRow = BAYER_8X8[gy & 7];
+          const rowOffset = py * width;
+
+          for (let px = 0, gx = 0; px < width; px += 2, gx++) {
+            const sx = px / 220;
+            const waveA = fastSin(sx * 2.1 + sy * 1.5 - t * 0.36 + seed * 1.7);
+            const waveB = fastSin((sx - sy) * 2.7 + t * 0.24 + seed * 2.9);
+            const density = baseDensity + 0.14 * waveA + 0.08 * waveB;
+            const threshold = (bayerRow[gx & 7] + 0.5) / 64;
+
+            if (density > threshold) {
+              const idx = (rowOffset + px) * 4;
+              data[idx] = 17;
+              data[idx + 1] = 19;
+              data[idx + 2] = 18;
+              data[idx + 3] = alpha;
+            }
+          }
+        }
+
+        ctx.putImageData(cachedImageData, 0, 0);
+        return;
+      }
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.round(cssW * dpr);
@@ -50,11 +126,8 @@ export function DitherFrame({ seed = 1, className = '', children }: DitherFrameP
         canvas.height = height;
       }
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(17, 19, 18, 0.28)';
+      ctx.fillStyle = tone === 'subtle' ? 'rgba(17, 19, 18, 0.22)' : 'rgba(17, 19, 18, 0.28)';
 
       const cell = Math.max(1, Math.round(2 * dpr));
       const dot = Math.max(1, Math.round(1.4 * dpr));
@@ -93,7 +166,7 @@ export function DitherFrame({ seed = 1, className = '', children }: DitherFrameP
         return;
       }
 
-      if (!document.hidden && now - lastDraw >= 85) {
+      if (!document.hidden && now - lastDraw >= frameInterval) {
         lastDraw = now;
         lastElapsed = (now - startTime) / 1000;
         draw(lastElapsed);
@@ -157,12 +230,14 @@ export function DitherFrame({ seed = 1, className = '', children }: DitherFrameP
         intersectionObserver.disconnect();
       }
     };
-  }, [seed]);
+  }, [seed, fill, tone]);
+
+  const paddingCls = PADDING_CLASSES[padding];
 
   return (
     <div
       ref={containerRef}
-      className={`relative bg-[#F4F6F3] p-4 sm:p-[18px] overflow-hidden ${className}`.trim()}
+      className={`relative bg-[#F4F6F3] ${paddingCls} overflow-hidden ${className}`.trim()}
     >
       <canvas
         ref={canvasRef}
@@ -170,7 +245,7 @@ export function DitherFrame({ seed = 1, className = '', children }: DitherFrameP
         style={{ imageRendering: 'pixelated' }}
         className="pointer-events-none absolute inset-0 block h-full w-full"
       />
-      <div className="relative z-10">{children}</div>
+      <div className={`relative z-10 ${innerClassName}`.trim()}>{children}</div>
     </div>
   );
 }

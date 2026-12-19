@@ -9,7 +9,7 @@ export interface EditorialPageProps {
 export function EditorialPage({ children, className = '' }: EditorialPageProps) {
   return (
     <div
-      className={`bg-white max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-10 pt-14 sm:pt-20 lg:pt-24 pb-24 sm:pb-32 ${className}`.trim()}
+      className={`bg-white max-w-[1380px] mx-auto px-5 sm:px-8 lg:px-10 pt-10 sm:pt-20 lg:pt-24 pb-16 sm:pb-32 ${className}`.trim()}
     >
       {children}
     </div>
@@ -37,6 +37,7 @@ export function EditorialColumn({
 export interface EditorialRailLayoutProps {
   leftRail?: ReactNode;
   rightRail?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
   className?: string;
 }
@@ -44,12 +45,17 @@ export interface EditorialRailLayoutProps {
 export function EditorialRailLayout({
   leftRail,
   rightRail,
+  wide = false,
   children,
   className = '',
 }: EditorialRailLayoutProps) {
-  const gridCols = rightRail
-    ? 'lg:grid-cols-[190px_minmax(0,660px)] xl:grid-cols-[190px_minmax(0,660px)_210px]'
-    : 'lg:grid-cols-[190px_minmax(0,660px)]';
+  const gridCols = wide
+    ? rightRail
+      ? 'lg:grid-cols-[190px_minmax(0,860px)] xl:grid-cols-[190px_minmax(0,860px)_210px]'
+      : 'lg:grid-cols-[190px_minmax(0,860px)]'
+    : rightRail
+      ? 'lg:grid-cols-[190px_minmax(0,660px)] xl:grid-cols-[190px_minmax(0,660px)_210px]'
+      : 'lg:grid-cols-[190px_minmax(0,660px)]';
 
   return (
     <div

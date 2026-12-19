@@ -1,10 +1,19 @@
 export const INCANTATION_META = {
   name: 'IncantationUI',
-  version: '0.1.0',
+  version: '0.2.0',
   license: 'MIT',
   repository: 'https://github.com/onsigil/incantation-ui',
   packageName: '@onsigil/incantation-ui',
 } as const;
+
+export const CHART_SERIES_COLORS = [
+  '#146AFF',
+  '#8B3DFF',
+  '#546E52',
+  '#0F1E3F',
+  '#8B8574',
+  '#0A0A0A',
+] as const;
 
 export const COLORS = {
   void: '#000000',

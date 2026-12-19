@@ -4,6 +4,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from 'react';
+import { DropdownTriangle } from './GeometricArrow';
 
 export interface FieldProps {
   id: string;
@@ -50,7 +51,7 @@ export function Field({
 }
 
 const CONTROL_BASE =
-  'w-full bg-white border border-[#DCDEDB] px-3.5 text-[14.5px] text-[#0A0A0A] placeholder:text-[#9BA09B] focus:outline-none focus:border-[#0A0A0A] focus:ring-1 focus:ring-[#0A0A0A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full bg-white border border-[#DCDEDB] px-3.5 text-[16px] sm:text-[14.5px] text-[#0A0A0A] placeholder:text-[#9BA09B] focus:outline-none focus:border-[#0A0A0A] focus:ring-1 focus:ring-[#0A0A0A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
 
 export function Input({
   className = '',
@@ -91,15 +92,18 @@ export function Select({
   ...rest
 }: SelectHTMLAttributes<HTMLSelectElement> & { invalid?: boolean }) {
   return (
-    <select
-      aria-invalid={invalid || undefined}
-      className={`${CONTROL_BASE} h-[44px] pr-8 ${
-        invalid ? 'border-[#B42318] focus:border-[#B42318] focus:ring-[#B42318]' : ''
-      } ${className}`.trim()}
-      {...rest}
-    >
-      {children}
-    </select>
+    <div className="group relative w-full">
+      <select
+        aria-invalid={invalid || undefined}
+        className={`${CONTROL_BASE} h-[44px] appearance-none pr-10 cursor-pointer ${
+          invalid ? 'border-[#B42318] focus:border-[#B42318] focus:ring-[#B42318]' : ''
+        } ${className}`.trim()}
+        {...rest}
+      >
+        {children}
+      </select>
+      <DropdownTriangle className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6B706B] group-hover:text-[#0A0A0A] group-focus-within:text-[#0A0A0A]" />
+    </div>
   );
 }
 

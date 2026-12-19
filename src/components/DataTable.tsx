@@ -33,7 +33,7 @@ export function DataTable<T>({
     ? 'w-full overflow-x-auto border-0 bg-transparent'
     : 'w-full overflow-x-auto border border-[#E7E9E6] bg-white';
   const tableCls = isMinimal
-    ? 'w-full border-collapse text-left min-w-0'
+    ? 'w-full border-collapse text-left min-w-[480px] sm:min-w-0'
     : 'w-full border-collapse text-left min-w-[540px]';
   const headRowCls = isMinimal
     ? 'border-b border-[#DCDEDB]'

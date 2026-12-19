@@ -1,7 +1,7 @@
 {
   "name": "@onsigil/incantation-ui",
-  "version": "0.1.0",
-  "description": "IncantationUI — sharp, accessible open-source React UI system by Sigil Technologies LLC.",
+  "version": "0.2.0",
+  "description": "IncantationUI â€” sharp, accessible open-source React UI system by Sigil Technologies LLC.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://onsigil.com/design-system",

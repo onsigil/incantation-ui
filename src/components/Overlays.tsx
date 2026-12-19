@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { DropdownTriangle } from './GeometricArrow';
 
 export interface DialogProps {
   open: boolean;
@@ -65,7 +66,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className={`relative z-10 w-full max-w-[480px] bg-white border border-[#0A0A0A] shadow-[6px_6px_0_rgba(10,10,10,0.12)] sigil-menu-enter focus:outline-none ${className}`.trim()}
+        className={`relative z-10 w-full max-w-[480px] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white border border-[#0A0A0A] shadow-[6px_6px_0_rgba(10,10,10,0.12)] sigil-menu-enter focus:outline-none ${className}`.trim()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E7E9E6] px-5 py-4">
           <div className="min-w-0">
@@ -295,19 +296,10 @@ export function DropdownMenu({
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-[36px] items-center gap-2 border border-[#DCDEDB] bg-white px-3.5 text-[13px] font-medium text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
+        className="group inline-flex h-[38px] items-center justify-between gap-3 border border-[#DCDEDB] bg-white pl-3.5 pr-4 text-[13px] font-medium text-[#0A0A0A] hover:border-[#0A0A0A] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-black focus-visible:outline-offset-2"
       >
         <span>{label}</span>
-        <svg
-          width="8"
-          height="6"
-          viewBox="0 0 8 6"
-          fill="none"
-          aria-hidden="true"
-          className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
-        >
-          <polygon points="0,1 8,1 4,5.5" fill="currentColor" />
-        </svg>
+        <DropdownTriangle open={open} className="group-hover:text-[#0A0A0A]" />
       </button>
 
       {open && (
@@ -315,7 +307,7 @@ export function DropdownMenu({
           ref={menuRef}
           role="menu"
           onKeyDown={handleKeyDown}
-          className={`absolute top-full mt-1.5 z-40 min-w-[210px] bg-white border border-[#0A0A0A] p-1 shadow-[4px_4px_0_rgba(10,10,10,0.1)] sigil-menu-enter ${
+          className={`absolute top-full mt-1.5 z-40 min-w-[210px] max-w-[calc(100vw-2.5rem)] bg-white border border-[#0A0A0A] p-1 shadow-[4px_4px_0_rgba(10,10,10,0.1)] sigil-menu-enter ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >
