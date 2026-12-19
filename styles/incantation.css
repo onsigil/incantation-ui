@@ -1,0 +1,275 @@
+/* IncantationUI — tokens, 3D extruded buttons, and motion utilities */
+/* Licensed under the MIT License — Copyright (c) 2026 Sigil Technologies LLC */
+
+:root {
+  --font-sans: 'Rune Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Rune Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --sigil-void: #000000;
+  --sigil-ink: #0a0a0a;
+  --sigil-body: #181a1b;
+  --sigil-secondary: #4c514c;
+  --sigil-muted: #6b706b;
+  --sigil-hairline: #e7e9e6;
+  --sigil-rule-strong: #dcdedb;
+  --sigil-paper: #f3f5f2;
+  --sigil-dither-matte: #f4f6f3;
+  --sigil-white: #ffffff;
+  --sigil-blue: #146aff;
+  --sigil-purple: #8b3dff;
+  --sigil-stone: #d6d1c2;
+  --sigil-sage: #9bb698;
+  --sigil-navy: #0f1e3f;
+  --sigil-green: #22c55e;
+}
+
+.sigil-display {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.032em;
+  line-height: 1.01;
+}
+
+.sigil-h2 {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+}
+
+.sigil-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  line-height: 1.5;
+}
+
+.sigil-kicker {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* 3D isometric extruded buttons */
+.sigil-btn {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+}
+
+.sigil-btn-face {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: space-between;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.sigil-btn-face::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 5px;
+  height: 100%;
+  transform-origin: right top;
+  transform: skewY(-45deg) scaleX(0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sigil-btn-face::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  transform-origin: left top;
+  transform: skewX(-45deg) scaleY(0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.sigil-btn:hover .sigil-btn-face,
+.sigil-btn:focus-visible .sigil-btn-face {
+  transform: translate3d(5px, -5px, 0);
+}
+
+.sigil-btn:hover .sigil-btn-face::before,
+.sigil-btn:focus-visible .sigil-btn-face::before {
+  transform: skewY(-45deg) scaleX(1);
+}
+
+.sigil-btn:hover .sigil-btn-face::after,
+.sigil-btn:focus-visible .sigil-btn-face::after {
+  transform: skewX(-45deg) scaleY(1);
+}
+
+.sigil-btn:active .sigil-btn-face {
+  transform: translate3d(1.5px, -1.5px, 0);
+}
+
+.sigil-btn:active .sigil-btn-face::before {
+  transform: skewY(-45deg) scaleX(0.3);
+}
+
+.sigil-btn:active .sigil-btn-face::after {
+  transform: skewX(-45deg) scaleY(0.3);
+}
+
+.sigil-btn-arrow {
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sigil-btn:hover .sigil-btn-arrow,
+.sigil-btn:focus-visible .sigil-btn-arrow {
+  transform: translateX(2px);
+}
+
+.sigil-btn-primary .sigil-btn-face {
+  background-color: #0a0a0a;
+  color: #ffffff;
+}
+
+.sigil-btn-primary:hover .sigil-btn-face,
+.sigil-btn-primary:focus-visible .sigil-btn-face {
+  background-color: #1c1d1c;
+}
+
+.sigil-btn-primary .sigil-btn-face::before {
+  background-color: #585f59;
+}
+
+.sigil-btn-primary .sigil-btn-face::after {
+  background-color: #343835;
+}
+
+.sigil-btn-secondary .sigil-btn-face {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid #dcdedb;
+}
+
+.sigil-btn-secondary:hover .sigil-btn-face,
+.sigil-btn-secondary:focus-visible .sigil-btn-face {
+  background-color: #fcfcfa;
+  border-color: #b9bdb8;
+}
+
+.sigil-btn-secondary .sigil-btn-face::before {
+  top: -1px;
+  right: calc(100% + 1px);
+  height: calc(100% + 2px);
+  background-color: #c7ccc7;
+}
+
+.sigil-btn-secondary .sigil-btn-face::after {
+  top: calc(100% + 1px);
+  left: -1px;
+  width: calc(100% + 2px);
+  background-color: #8f958f;
+}
+
+.sigil-btn-inverted .sigil-btn-face {
+  background-color: #ffffff;
+  color: #0a0a0a;
+}
+
+.sigil-btn-inverted:hover .sigil-btn-face,
+.sigil-btn-inverted:focus-visible .sigil-btn-face {
+  background-color: #f3f5f2;
+}
+
+.sigil-btn-inverted .sigil-btn-face::before {
+  background-color: #a9afa9;
+}
+
+.sigil-btn-inverted .sigil-btn-face::after {
+  background-color: #6b706b;
+}
+
+/* Dotted architectural gutter frame */
+.sigil-dotted-frame {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(10, 10, 10, 0.14) 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+}
+
+.sigil-dotted-frame-dark {
+  background-color: #0a0a0a;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 0.75px, transparent 0.75px);
+  background-size: 6px 6px;
+}
+
+/* Overlay & panel entrance keyframes */
+@keyframes sigil-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sigil-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sigil-std-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sigil-menu-enter {
+  animation: sigil-menu-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sigil-backdrop-enter {
+  animation: sigil-backdrop-in 180ms ease-out both;
+}
+
+.sigil-std-enter {
+  animation: sigil-std-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sigil-btn-face,
+  .sigil-btn-face::before,
+  .sigil-btn-face::after,
+  .sigil-btn-arrow {
+    transition: none !important;
+  }
+
+  .sigil-menu-enter,
+  .sigil-backdrop-enter,
+  .sigil-std-enter {
+    animation: none !important;
+  }
+}
