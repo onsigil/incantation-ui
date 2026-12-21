@@ -227,6 +227,24 @@ export {
   type TreeViewProps,
 } from './components/DataViews';
 
+export {
+  WorkspaceSwitcher,
+  type WorkspaceOption,
+  type WorkspaceSwitcherProps,
+} from './components/WorkspaceSwitcher';
+export {
+  CreditBalanceCard,
+  DepositAmountSelector,
+  FeeBreakdown,
+  PLATFORM_FEE_RATE,
+  formatUsd,
+  computeDepositBreakdown,
+  type CreditBalanceCardProps,
+  type DepositAmountSelectorProps,
+  type FeeBreakdownProps,
+  type DepositBreakdown,
+} from './components/BillingControls';
+
 // Re-export brand marks and dither primitives from the canonical homepage modules
 export {
   SIGIL_ICON_PATHS,
@@ -235,7 +253,13 @@ export {
   SigilLogo,
   DitherSigilLogo,
 } from './components/SigilLogo';
+export {
+  AnnouncementBanner,
+  DEFAULT_ANNOUNCEMENT,
+  type AnnouncementBannerProps,
+} from './components/AnnouncementBanner';
 export { DitherDivider } from './components/DitherDivider';
 export { DitherFrame } from './components/DitherFrame';
+export { DitherMask, type DitherMaskProps } from './components/DitherMask';
 
 export { IncantationProvider, Link, type IncantationLinkComponent, type IncantationLinkProps, type IncantationProviderProps } from './lib/LinkProvider';

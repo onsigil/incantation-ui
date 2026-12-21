@@ -1,6 +1,8 @@
 import {
+  useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -14,16 +16,24 @@ export interface DialogProps {
   onClose: () => void;
   title: string;
   description?: string;
+  size?: 'sm' | 'md' | 'lg';
   footer?: ReactNode;
   children: ReactNode;
   className?: string;
 }
+
+const DIALOG_SIZE_CLASSES = {
+  sm: 'max-w-[420px]',
+  md: 'max-w-[480px]',
+  lg: 'max-w-[680px]',
+} as const;
 
 export function Dialog({
   open,
   onClose,
   title,
   description,
+  size = 'md',
   footer,
   children,
   className = '',
@@ -31,16 +41,20 @@ export function Dialog({
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const prevActive = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
+    if (!panelRef.current?.contains(document.activeElement)) {
+      panelRef.current?.focus();
+    }
 
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', handleKey);
@@ -48,7 +62,7 @@ export function Dialog({
       document.removeEventListener('keydown', handleKey);
       prevActive?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -66,7 +80,7 @@ export function Dialog({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className={`relative z-10 w-full max-w-[480px] max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white border border-[#0A0A0A] shadow-[6px_6px_0_rgba(10,10,10,0.12)] sigil-menu-enter focus:outline-none ${className}`.trim()}
+        className={`relative z-10 w-full ${DIALOG_SIZE_CLASSES[size]} max-h-[calc(100dvh-2rem)] overflow-y-auto bg-white border border-[#0A0A0A] shadow-[6px_6px_0_rgba(10,10,10,0.12)] sigil-menu-enter focus:outline-none ${className}`.trim()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-[#E7E9E6] px-5 py-4">
           <div className="min-w-0">
@@ -82,14 +96,16 @@ export function Dialog({
               </p>
             )}
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close dialog"
-            className="h-[28px] w-[28px] shrink-0 border border-[#E7E9E6] text-[#4C514C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] font-mono text-[13px] flex items-center justify-center transition-colors cursor-pointer"
-          >
-            &times;
-          </button>
+          <Tooltip content="Close" shortcut="Esc" placement="bottom" className="shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close dialog"
+              className="h-[28px] w-[28px] shrink-0 border border-[#E7E9E6] text-[#4C514C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] font-mono text-[13px] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              &times;
+            </button>
+          </Tooltip>
         </div>
 
         <div className="px-5 py-5 text-[14.5px] leading-[1.6] text-[#181A1B]">{children}</div>
@@ -123,18 +139,20 @@ export function Drawer({
   className = '',
 }: DrawerProps) {
   const titleId = useId();
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', handleKey);
     return () => document.removeEventListener('keydown', handleKey);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open || typeof document === 'undefined') return null;
 
@@ -160,14 +178,16 @@ export function Drawer({
           >
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close drawer"
-            className="h-[28px] w-[28px] shrink-0 border border-[#E7E9E6] text-[#4C514C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] font-mono text-[13px] flex items-center justify-center transition-colors cursor-pointer"
-          >
-            &times;
-          </button>
+          <Tooltip content="Close" shortcut="Esc" placement="bottom" className="shrink-0">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close drawer"
+              className="h-[28px] w-[28px] shrink-0 border border-[#E7E9E6] text-[#4C514C] hover:border-[#0A0A0A] hover:text-[#0A0A0A] font-mono text-[13px] flex items-center justify-center transition-colors cursor-pointer"
+            >
+              &times;
+            </button>
+          </Tooltip>
         </div>
         <div className="flex-1 overflow-y-auto px-5 py-5 text-[14.5px] leading-[1.6] text-[#181A1B]">
           {children}
@@ -178,10 +198,15 @@ export function Drawer({
   );
 }
 
+export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
+
 export interface TooltipProps {
   content: ReactNode;
   children: ReactNode;
-  placement?: 'top' | 'bottom';
+  placement?: TooltipPlacement;
+  shortcut?: string;
+  delayMs?: number;
+  disabled?: boolean;
   className?: string;
 }
 
@@ -189,32 +214,211 @@ export function Tooltip({
   content,
   children,
   placement = 'top',
+  shortcut,
+  delayMs = 160,
+  disabled = false,
   className = '',
 }: TooltipProps) {
   const [visible, setVisible] = useState(false);
+  const [pos, setPos] = useState<{
+    top: number;
+    left: number;
+    side: TooltipPlacement;
+    arrowOffset: number;
+  }>({ top: -9999, left: -9999, side: placement, arrowOffset: 12 });
+
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<number | null>(null);
   const tipId = useId();
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  const hide = useCallback(() => {
+    clearTimer();
+    setVisible(false);
+  }, [clearTimer]);
+
+  const showWithDelay = useCallback(() => {
+    if (disabled) return;
+    clearTimer();
+    if (delayMs <= 0) {
+      setVisible(true);
+      return;
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setVisible(true);
+    }, delayMs);
+  }, [disabled, delayMs, clearTimer]);
+
+  const showImmediate = useCallback(() => {
+    if (disabled) return;
+    clearTimer();
+    setVisible(true);
+  }, [disabled, clearTimer]);
+
+  useEffect(() => {
+    if (disabled) {
+      hide();
+    }
+  }, [disabled, hide]);
+
+  useEffect(() => () => clearTimer(), [clearTimer]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') hide();
+    };
+    const handleViewport = () => hide();
+    document.addEventListener('keydown', handleKey);
+    window.addEventListener('scroll', handleViewport, true);
+    window.addEventListener('resize', handleViewport);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      window.removeEventListener('scroll', handleViewport, true);
+      window.removeEventListener('resize', handleViewport);
+    };
+  }, [visible, hide]);
+
+  useLayoutEffect(() => {
+    if (!visible || typeof document === 'undefined') return;
+    const trigger = triggerRef.current;
+    const tip = tipRef.current;
+    if (!trigger || !tip) return;
+
+    const tr = trigger.getBoundingClientRect();
+    const tp = tip.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const gap = 7;
+    const pad = 8;
+
+    let side: TooltipPlacement = placement;
+    if (side === 'top' && tr.top - gap - tp.height < pad && vh - tr.bottom - gap - tp.height >= pad) {
+      side = 'bottom';
+    } else if (side === 'bottom' && tr.bottom + gap + tp.height > vh - pad && tr.top - gap - tp.height >= pad) {
+      side = 'top';
+    } else if (side === 'left' && tr.left - gap - tp.width < pad && vw - tr.right - gap - tp.width >= pad) {
+      side = 'right';
+    } else if (side === 'right' && tr.right + gap + tp.width > vw - pad && tr.left - gap - tp.width >= pad) {
+      side = 'left';
+    }
+
+    let top = 0;
+    let left = 0;
+    let arrowOffset = 12;
+
+    if (side === 'top' || side === 'bottom') {
+      top = side === 'top' ? tr.top - gap - tp.height : tr.bottom + gap;
+      const desiredLeft = tr.left + tr.width / 2 - tp.width / 2;
+      left = Math.max(pad, Math.min(vw - pad - tp.width, desiredLeft));
+      arrowOffset = Math.max(8, Math.min(tp.width - 8, tr.left + tr.width / 2 - left));
+    } else {
+      left = side === 'left' ? tr.left - gap - tp.width : tr.right + gap;
+      const desiredTop = tr.top + tr.height / 2 - tp.height / 2;
+      top = Math.max(pad, Math.min(vh - pad - tp.height, desiredTop));
+      arrowOffset = Math.max(8, Math.min(tp.height - 8, tr.top + tr.height / 2 - top));
+    }
+
+    setPos({ top, left, side, arrowOffset });
+  }, [visible, placement, content, shortcut]);
+
+  if (disabled) {
+    return <>{children}</>;
+  }
+
+  const arrow =
+    pos.side === 'top' ? (
+      <svg
+        width="6"
+        height="4"
+        viewBox="0 0 6 4"
+        fill="none"
+        aria-hidden="true"
+        style={{ left: `${pos.arrowOffset - 3}px`, bottom: '-4px' }}
+        className="absolute block"
+      >
+        <polygon points="0,0 6,0 3,4" fill="#0A0A0A" />
+      </svg>
+    ) : pos.side === 'bottom' ? (
+      <svg
+        width="6"
+        height="4"
+        viewBox="0 0 6 4"
+        fill="none"
+        aria-hidden="true"
+        style={{ left: `${pos.arrowOffset - 3}px`, top: '-4px' }}
+        className="absolute block"
+      >
+        <polygon points="0,4 6,4 3,0" fill="#0A0A0A" />
+      </svg>
+    ) : pos.side === 'left' ? (
+      <svg
+        width="4"
+        height="6"
+        viewBox="0 0 4 6"
+        fill="none"
+        aria-hidden="true"
+        style={{ top: `${pos.arrowOffset - 3}px`, right: '-4px' }}
+        className="absolute block"
+      >
+        <polygon points="0,0 4,3 0,6" fill="#0A0A0A" />
+      </svg>
+    ) : (
+      <svg
+        width="4"
+        height="6"
+        viewBox="0 0 4 6"
+        fill="none"
+        aria-hidden="true"
+        style={{ top: `${pos.arrowOffset - 3}px`, left: '-4px' }}
+        className="absolute block"
+      >
+        <polygon points="4,0 0,3 4,6" fill="#0A0A0A" />
+      </svg>
+    );
 
   return (
     <span
-      className={`relative inline-flex ${className}`.trim()}
-      onMouseEnter={() => setVisible(true)}
-      onMouseLeave={() => setVisible(false)}
-      onFocus={() => setVisible(true)}
-      onBlur={() => setVisible(false)}
+      ref={triggerRef}
+      className={`inline-flex ${className}`.trim()}
+      onMouseEnter={showWithDelay}
+      onMouseLeave={hide}
+      onPointerDown={hide}
+      onFocus={showImmediate}
+      onBlur={hide}
       aria-describedby={visible ? tipId : undefined}
     >
       {children}
-      {visible && (
-        <span
-          id={tipId}
-          role="tooltip"
-          className={`pointer-events-none absolute left-1/2 -translate-x-1/2 z-40 whitespace-nowrap bg-[#0A0A0A] text-white px-2.5 py-1.5 font-mono text-[10.5px] tracking-[0.04em] ${
-            placement === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-          }`}
-        >
-          {content}
-        </span>
-      )}
+      {visible &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            ref={tipRef}
+            id={tipId}
+            role="tooltip"
+            style={{ top: `${pos.top}px`, left: `${pos.left}px` }}
+            className="fixed z-[140] pointer-events-none select-none sigil-tooltip-enter"
+          >
+            <div className="relative max-w-[260px] bg-[#0A0A0A] text-white border border-white/20 shadow-[3px_3px_0_rgba(10,10,10,0.14)] px-2.5 py-1.5 font-mono text-[10.5px] leading-[1.35] tracking-[0.04em] flex items-center">
+              <span className="min-w-0 break-words">{content}</span>
+              {shortcut && (
+                <kbd className="ml-2 px-1 py-0.5 bg-white/15 text-white/90 text-[9.5px] leading-none shrink-0">
+                  {shortcut}
+                </kbd>
+              )}
+              {arrow}
+            </div>
+          </div>,
+          document.body,
+        )}
     </span>
   );
 }

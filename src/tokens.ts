@@ -1,6 +1,6 @@
 export const INCANTATION_META = {
   name: 'IncantationUI',
-  version: '0.2.0',
+  version: '0.3.0',
   license: 'MIT',
   repository: 'https://github.com/onsigil/incantation-ui',
   packageName: '@onsigil/incantation-ui',

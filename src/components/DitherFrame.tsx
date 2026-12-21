@@ -2,9 +2,9 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 export interface DitherFrameProps {
   seed?: number;
-  fill?: 'border' | 'full';
-  padding?: 'default' | 'compact' | 'none';
-  tone?: 'default' | 'subtle';
+  fill?: 'border' | 'full' | 'gradient-right';
+  padding?: 'default' | 'compact' | 'tight' | 'none';
+  tone?: 'default' | 'subtle' | 'strong';
   className?: string;
   innerClassName?: string;
   children: ReactNode;
@@ -35,6 +35,7 @@ function fastSin(rad: number): number {
 const PADDING_CLASSES = {
   default: 'p-4 sm:p-[18px]',
   compact: 'p-3 sm:p-4',
+  tight: 'p-[7px]',
   none: '',
 } as const;
 
@@ -65,7 +66,7 @@ export function DitherFrame({
     let lastElapsed = 0;
     let cachedImageData: ImageData | null = null;
     const startTime = performance.now();
-    const frameInterval = fill === 'full' ? 95 : 85;
+    const frameInterval = fill === 'border' ? 85 : 95;
 
     const draw = (t: number) => {
       const cssW = Math.round(container.clientWidth);
@@ -117,6 +118,69 @@ export function DitherFrame({
         return;
       }
 
+      if (fill === 'gradient-right') {
+        const width = cssW;
+        const height = cssH;
+
+        if (!cachedImageData || canvas.width !== width || canvas.height !== height) {
+          canvas.width = width;
+          canvas.height = height;
+          cachedImageData = ctx.createImageData(width, height);
+        }
+
+        const data = cachedImageData.data;
+        data.fill(0);
+
+        const curveExp = tone === 'subtle' ? 1.9 : tone === 'strong' ? 1.55 : 1.75;
+        const peakDensity = tone === 'subtle' ? 0.72 : tone === 'strong' ? 0.92 : 0.84;
+        const baseAlpha = tone === 'subtle' ? 0.12 : tone === 'strong' ? 0.22 : 0.16;
+        const rampAlpha = tone === 'subtle' ? 0.3 : tone === 'strong' ? 0.5 : 0.42;
+        const isDarkTheme =
+          typeof document !== 'undefined' &&
+          document.documentElement.dataset.consoleTheme === 'dark';
+        const pr = isDarkTheme ? 236 : 17;
+        const pg = isDarkTheme ? 240 : 19;
+        const pb = isDarkTheme ? 236 : 18;
+        const alphaScale = isDarkTheme ? 0.72 : 1;
+
+        for (let py = 0, gy = 0; py < height; py += 2, gy++) {
+          const sy = py / 96;
+          const bayerRow = BAYER_8X8[gy & 7];
+
+          for (let px = 0, gx = 0; px < width; px += 2, gx++) {
+            const nx = (px + 1) / width;
+            if (nx <= 0.26) continue;
+
+            const progress = (nx - 0.26) / 0.74;
+            const sx = px / 140;
+            const waveA = fastSin(sx * 1.9 + sy * 1.5 - t * 0.44 + seed * 1.7);
+            const waveB = fastSin((sx - sy) * 2.5 + t * 0.28 + seed * 2.9);
+            const waveOffset = reducedMotion
+              ? 0
+              : (0.09 * waveA + 0.05 * waveB) * Math.pow(progress, 0.9);
+            const density = Math.pow(progress, curveExp) * peakDensity + waveOffset;
+            const threshold = (bayerRow[gx & 7] + 0.5) / 64;
+
+            if (density > threshold) {
+              const alpha = Math.round((baseAlpha + progress * rampAlpha) * alphaScale * 255);
+              for (let dy = 0; dy < 2 && py + dy < height; dy++) {
+                const rowOffset = (py + dy) * width;
+                for (let dx = 0; dx < 2 && px + dx < width; dx++) {
+                  const idx = (rowOffset + px + dx) * 4;
+                  data[idx] = pr;
+                  data[idx + 1] = pg;
+                  data[idx + 2] = pb;
+                  data[idx + 3] = alpha;
+                }
+              }
+            }
+          }
+        }
+
+        ctx.putImageData(cachedImageData, 0, 0);
+        return;
+      }
+
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.round(cssW * dpr);
       const height = Math.round(cssH * dpr);
@@ -127,7 +191,12 @@ export function DitherFrame({
       }
 
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = tone === 'subtle' ? 'rgba(17, 19, 18, 0.22)' : 'rgba(17, 19, 18, 0.28)';
+      ctx.fillStyle =
+        tone === 'strong'
+          ? 'rgba(17, 19, 18, 0.46)'
+          : tone === 'subtle'
+            ? 'rgba(17, 19, 18, 0.22)'
+            : 'rgba(17, 19, 18, 0.28)';
 
       const cell = Math.max(1, Math.round(2 * dpr));
       const dot = Math.max(1, Math.round(1.4 * dpr));
@@ -150,7 +219,10 @@ export function DitherFrame({
           const nx = (px + cell * 0.5) / width;
           const waveA = Math.sin(nx * Math.PI * 3.1 + ny * Math.PI * 2.2 - t * 0.42 + seed * 1.7);
           const waveB = Math.sin((nx - ny) * Math.PI * 4.0 + t * 0.28 + seed * 2.9);
-          const density = 0.28 + 0.14 * waveA + 0.08 * waveB;
+          const density =
+            (tone === 'strong' ? 0.4 : 0.28) +
+            (tone === 'strong' ? 0.16 : 0.14) * waveA +
+            0.08 * waveB;
           const threshold = (bayerRow[gx & 7] + 0.5) / 64;
 
           if (density > threshold) {
@@ -219,6 +291,15 @@ export function DitherFrame({
       intersectionObserver.observe(container);
     }
 
+    let themeObserver: MutationObserver | null = null;
+    if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
+      themeObserver = new MutationObserver(() => draw(lastElapsed));
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-console-theme'],
+      });
+    }
+
     return () => {
       stopLoop();
       if (resizeObserver) {
@@ -229,15 +310,19 @@ export function DitherFrame({
       if (intersectionObserver) {
         intersectionObserver.disconnect();
       }
+      if (themeObserver) {
+        themeObserver.disconnect();
+      }
     };
   }, [seed, fill, tone]);
 
   const paddingCls = PADDING_CLASSES[padding];
+  const surfaceCls = fill === 'gradient-right' ? 'bg-white' : 'bg-[#F4F6F3]';
 
   return (
     <div
       ref={containerRef}
-      className={`relative bg-[#F4F6F3] ${paddingCls} overflow-hidden ${className}`.trim()}
+      className={`relative ${surfaceCls} ${paddingCls} overflow-hidden ${className}`.trim()}
     >
       <canvas
         ref={canvasRef}
